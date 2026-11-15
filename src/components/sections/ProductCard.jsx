@@ -2,7 +2,7 @@ function ProductCard({ product, onCustomClick, onViewProduct, onProductClick }) 
   return (
     <article className="product" onClick={() => onProductClick(product.id)} style={{ cursor: 'pointer' }}>
       <div className="pimg">
-        <img src={product.img} alt={product.name} />
+        <img src={product.img} alt={product.name} loading="lazy" />
       </div>
       <div className="pbody">
         <div className="tag">{product.sub}</div>

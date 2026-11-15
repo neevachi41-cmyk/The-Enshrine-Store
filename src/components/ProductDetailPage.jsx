@@ -59,7 +59,7 @@ function ProductDetailPage({ product, onClose, onAddToCart, onBuyNow }) {
   return (
     <div className="product-detail-page">
       <button className="back-button" onClick={onClose}>
-        ← Back to Products
+        &larr; Back to Products
       </button>
 
       <div className="product-detail-container">
@@ -73,6 +73,7 @@ function ProductDetailPage({ product, onClose, onAddToCart, onBuyNow }) {
               src={images[selectedImage]}
               alt={product.name}
               className="main-image"
+              loading="eager"
               style={{
                 filter: getColorFilter(selectedColor)
               }}
@@ -162,7 +163,6 @@ function ProductDetailPage({ product, onClose, onAddToCart, onBuyNow }) {
               className="btn add-to-cart"
               onClick={() => onAddToCart(product, quantity, selectedColor)}
             >
-              <span className="cart-icon">🛒</span>
               Add to Cart
             </button>
             <button

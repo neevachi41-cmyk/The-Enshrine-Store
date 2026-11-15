@@ -49,7 +49,7 @@ function AdminPanel({ products, isAdmin, onLogin, onLogout, onBack, onSaveProduc
             <h2 style={{ fontFamily: '"Playfair Display", serif', fontWeight: 600, fontSize: '36px', margin: '6px 0' }}>Product Manager</h2>
           </div>
           <div>
-            <button className="btn soft" onClick={onBack}>← Store</button>
+            <button className="btn soft" onClick={onBack}>&larr; Store</button>
             <button className="btn dark" onClick={onLogout}>Logout</button>
           </div>
         </div>

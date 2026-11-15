@@ -4,14 +4,16 @@ import emailjs from '@emailjs/browser'
 import Header from './components/Header'
 import UpdatesSection from './components/sections/UpdatesSection'
 import Shop from './components/Shop'
-import ReviewsSection from './components/sections/ReviewsSection'
 import Footer from './components/Footer'
 import CustomModal from './components/CustomModal'
 import ProductDetailPage from './components/ProductDetailPage'
 import SearchModal from './components/SearchModal'
 import AdminPanel from './components/AdminPanel'
 import About from './components/About'
-import { DEMO_PRODUCTS, CATS, THEME_DATA, UPDATES, REVIEWS } from './data'
+import NotFound from './components/NotFound'
+import PrivacyPolicy from './components/PrivacyPolicy'
+import Terms from './components/Terms'
+import { DEMO_PRODUCTS, CATS, THEME_DATA, UPDATES } from './data'
 
 function App() {
   const location = useLocation()
@@ -41,6 +43,29 @@ function App() {
     // Initialize EmailJS
     emailjs.init("YOUR_EMAILJS_PUBLIC_KEY")
   }, [])
+
+  useEffect(() => {
+    const pageTitles = {
+      '/': 'The Enshrine Store - Aesthetic Gifts & Custom Decor',
+      '/about': 'About Enshrine - Our Story & Mission',
+      '/privacy': 'Privacy Policy - Enshrine',
+      '/terms': 'Terms & Conditions - Enshrine'
+    }
+
+    const pageDescriptions = {
+      '/': 'Discover personalized lamps, OLED displays, and custom gifts designed to brighten your space. Shop unique aesthetic decor for your home and workspace.',
+      '/about': 'Learn about Enshrine\'s mission to create personalized aesthetic pieces that transform ordinary spaces into extraordinary experiences.',
+      '/privacy': 'Enshrine Privacy Policy - Learn how we collect, use, and protect your personal information.',
+      '/terms': 'Enshrine Terms & Conditions - Read our terms of service and conditions for using our website.'
+    }
+
+    document.title = pageTitles[location.pathname] || 'The Enshrine Store'
+
+    const metaDescription = document.querySelector('meta[name="description"]')
+    if (metaDescription) {
+      metaDescription.setAttribute('content', pageDescriptions[location.pathname] || pageDescriptions['/'])
+    }
+  }, [location.pathname])
 
   const saveProducts = (newProducts) => {
     setProducts(newProducts)
@@ -72,13 +97,13 @@ function App() {
   }
 
   const addToCart = (product, quantity, color = 'White') => {
-    showToast(`${quantity}x ${product.name} (${color}) added to cart`)
+    showToast(`${quantity}x ${product.name} (${color}) added to cart`, 'success')
   }
 
   const buyNow = (product, quantity, color = 'White') => {
     const msg = `Hello Enshrine!%0A%0AI want to order: ${encodeURIComponent(product.name)}%0AColor: ${encodeURIComponent(color)}%0AQuantity: ${quantity}%0APrice: ${encodeURIComponent(product.price)}%0ATotal: ${encodeURIComponent(product.price.replace('₹', '') * quantity)}%0A%0APlease confirm availability and payment details.`
     window.open(`https://wa.me/919021282176?text=${msg}`, '_blank')
-    showToast('Opening WhatsApp to place your order…')
+    showToast('Opening WhatsApp to place your order…', 'success')
     closeProductDetail()
   }
 
@@ -86,8 +111,8 @@ function App() {
     viewProduct(id)
   }
 
-  const showToast = (message) => {
-    setToast(message)
+  const showToast = (message, type = 'info') => {
+    setToast({ message, type })
     setTimeout(() => setToast(''), 2600)
   }
 
@@ -95,9 +120,9 @@ function App() {
     if (email === 'admin@gmail.com' && password === '123admin') {
       setIsAdmin(true)
       sessionStorage.setItem('fizzAdmin', '1')
-      showToast('Logged in successfully')
+      showToast('Logged in successfully', 'success')
     } else {
-      showToast('Incorrect admin credentials')
+      showToast('Incorrect admin credentials', 'error')
     }
   }
 
@@ -105,7 +130,7 @@ function App() {
     setIsAdmin(false)
     sessionStorage.removeItem('fizzAdmin')
     setShowAdmin(false)
-    showToast('Logged out')
+    showToast('Logged out successfully', 'success')
   }
 
   const themeData = THEME_DATA[currentTheme]
@@ -146,7 +171,6 @@ function App() {
                   onProductClick={openProductInNewWindow}
                   onViewProduct={viewProduct}
                 />
-                <ReviewsSection reviews={REVIEWS} />
               </main>
             ) : (
               <AdminPanel
@@ -158,7 +182,7 @@ function App() {
                 onSaveProducts={saveProducts}
                 onResetProducts={() => {
                   saveProducts(DEMO_PRODUCTS)
-                  showToast('Demo catalog restored')
+                  showToast('Demo catalog restored', 'success')
                 }}
                 onProductClick={openProductInNewWindow}
                 onViewProduct={viewProduct}
@@ -169,6 +193,9 @@ function App() {
           </>
         } />
         <Route path="/about" element={<About />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
 
       {showProductDetail && selectedProduct && (
@@ -202,11 +229,11 @@ function App() {
                 templateParams
               )
 
-              showToast('Enquiry sent successfully!')
+              showToast('Enquiry sent successfully!', 'success')
               setShowCustomModal(false)
             } catch (error) {
               console.error('Email error:', error)
-              showToast('Failed to send enquiry. Please try again.')
+              showToast('Failed to send enquiry. Please try again.', 'error')
             }
           }}
         />
@@ -222,7 +249,15 @@ function App() {
         />
       )}
 
-      {toast && <div id="toast" style={{ display: 'block' }}>{toast}</div>}
+      {toast && (
+        <div
+          id="toast"
+          className={toast.type}
+          style={{ display: 'block' }}
+        >
+          {toast.message}
+        </div>
+      )}
     </>
   )
 }

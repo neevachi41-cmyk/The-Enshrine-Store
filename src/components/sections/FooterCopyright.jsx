@@ -1,7 +1,9 @@
 function FooterCopyright() {
+  const currentYear = new Date().getFullYear()
+
   return (
     <div className="copyright">
-      © 2026 Enshrine. All rights reserved. Made with 💜
+      © {currentYear} Enshrine. All rights reserved.
     </div>
   )
 }

@@ -24,17 +24,17 @@ function About() {
 
           <div className="about-grid">
             <div className="about-card">
-              <div className="about-icon">✨</div>
+              <div className="about-icon">★</div>
               <h3>Personalized</h3>
               <p>Every item can be customized to reflect your unique style and personality.</p>
             </div>
             <div className="about-card">
-              <div className="about-icon">🎨</div>
+              <div className="about-icon">★</div>
               <h3>Artistic</h3>
               <p>Our designs blend modern aesthetics with heartfelt craftsmanship.</p>
             </div>
             <div className="about-card">
-              <div className="about-icon">💝</div>
+              <div className="about-icon">★</div>
               <h3>Meaningful</h3>
               <p>Create gifts that tell stories and preserve precious memories.</p>
             </div>
@@ -53,9 +53,9 @@ function About() {
           <div className="about-cta">
             <h2>Ready to Create Something Special?</h2>
             <p>Let's work together to bring your vision to life.</p>
-            <button className="btn primary" onClick={() => window.location.href = '/#custom'}>
+            <a href="/#custom" className="btn primary" style={{ display: 'inline-block', textDecoration: 'none' }}>
               Start Customizing
-            </button>
+            </a>
           </div>
         </div>
       </div>

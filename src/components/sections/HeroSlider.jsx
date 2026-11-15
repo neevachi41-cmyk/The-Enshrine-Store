@@ -15,12 +15,6 @@ function HeroSlider({ updates, onShopClick, onViewClick }) {
     setCurrentIndex(index)
   }
 
-  // Auto-play functionality
-  useEffect(() => {
-    const interval = setInterval(nextSlide, 3000)
-    return () => clearInterval(interval)
-  }, [currentIndex])
-
   if (!updates || updates.length === 0) return null
 
   const currentUpdate = updates[currentIndex]

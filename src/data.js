@@ -274,17 +274,17 @@ export const CATS = ["Lamps", "OLED & Electronics", "3D Printed Decor"];
 export const THEME_DATA = {
   female: {
     mode: "HER",
-    eyebrow: "made for her vibe ✦",
+    eyebrow: "made for her vibe",
     title: "cute.<br>clever.<br>personal.",
-    text: "Aesthetic little things with big personality — tiny tech, dreamy lights, custom objects and gifts made to feel like they were made just for you.",
-    button: "Shop her picks ↗"
+    text: "Discover our collection of lamps, OLED displays, and custom gifts designed to brighten your space.",
+    button: "Shop her picks"
   },
   male: {
     mode: "HIM",
-    eyebrow: "built for his vibe ✦",
+    eyebrow: "built for his vibe",
     title: "bold.<br>smart.<br>different.",
-    text: "Pastel blue, clean and a little nerdy — desk tech, OLED objects, mini robots, ambient lights and custom pieces made for his setup.",
-    button: "Shop his picks ↗"
+    text: "Explore desk tech, OLED objects, mini robots, and ambient lights for your workspace.",
+    button: "Shop his picks"
   }
 };
 
@@ -331,41 +331,4 @@ export const UPDATES = [
   }
 ];
 
-export const REVIEWS = [
-  {
-    id: 1,
-    name: "Priya Sharma",
-    product: "Custom Memory Lamp",
-    rating: 5,
-    review: "Absolutely loved my custom lamp! The photo quality is amazing and the glow is so warm. Perfect gift for my mom's birthday.",
-    image: "/assets/face-lamp.png",
-    date: "Oct 2026"
-  },
-  {
-    id: 2,
-    name: "Rahul Mehta",
-    product: "Mini Mood Bot",
-    rating: 5,
-    review: "The OLED expressions are so cute! It sits on my desk and makes me smile every day. Great build quality too.",
-    image: "/assets/robot-sprue.png",
-    date: "Oct 2026"
-  },
-  {
-    id: 3,
-    name: "Ananya Patel",
-    product: "Mascot Desk Buddy",
-    rating: 4,
-    review: "Super cute and well-made. The 3D printing quality is excellent. Would definitely order more for friends!",
-    image: "/assets/mascot-gift.png",
-    date: "Sep 2026"
-  },
-  {
-    id: 4,
-    name: "Vikram Singh",
-    product: "Night Mode Lamp",
-    rating: 5,
-    review: "Perfect for late-night coding sessions. The ambient light is just right - not too bright, not too dim. Love the minimalist design.",
-    image: "/assets/lamp-character.png",
-    date: "Sep 2026"
-  }
-];
+export const REVIEWS = [];

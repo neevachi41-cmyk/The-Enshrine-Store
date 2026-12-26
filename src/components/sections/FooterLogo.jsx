@@ -3,7 +3,7 @@ function FooterLogo() {
     <div>
       <img
         className="footer-logo"
-        src="/assets/Logo.png"
+        src="/assets/logo.png"
         alt="Enshrine"
         loading="lazy"
         style={{

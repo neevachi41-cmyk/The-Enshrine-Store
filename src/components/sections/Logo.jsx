@@ -5,7 +5,7 @@ function Logo({ onLogoClick }) {
     <Link to="/" className="logo-link" onClick={onLogoClick}>
       <img
         className="logo"
-        src="/assets/Logo.png"
+        src="/assets/logo.png"
         alt="Enshrine"
         width="80"
         height="40"

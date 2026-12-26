@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 function NotFound() {
   return (
     <div style={{
-      minHeight: '100vh',
+      minHeight: 'calc(100vh - 64px)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',

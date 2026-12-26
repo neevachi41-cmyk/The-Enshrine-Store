@@ -1,6 +1,3 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faInstagram, faWhatsapp, faFacebook } from '@fortawesome/free-brands-svg-icons'
-
 function FooterContact() {
   return (
     <div>
@@ -13,15 +10,33 @@ function FooterContact() {
           contact@enshrine.com
         </a>
       </p>
-      <div style={{ display: 'flex', gap: '12px', marginTop: '12px' }}>
-        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" style={{ display: 'block', color: 'white', fontSize: '20px', textDecoration: 'none' }}>
-          <FontAwesomeIcon icon={faInstagram} style={{color: "rgb(255, 255, 255)"}} />
+      <div className="footer-social-links">
+        <a
+          href="https://instagram.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram"
+          className="footer-social-link"
+        >
+          <img src="/assets/instagram-brands-solid-full.svg" alt="Instagram" className="footer-social-icon" />
         </a>
-        <a href="https://wa.me/919021282176" target="_blank" rel="noopener noreferrer" style={{ display: 'block', color: 'white', fontSize: '20px', textDecoration: 'none' }}>
-          <FontAwesomeIcon icon={faWhatsapp} style={{color: "rgb(255, 255, 255)"}} />
+        <a
+          href="https://wa.me/919021282176"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="WhatsApp"
+          className="footer-social-link"
+        >
+          <img src="/assets/whatsapp-brands-solid-full.svg" alt="WhatsApp" className="footer-social-icon" />
         </a>
-        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" style={{ display: 'block', color: 'white', fontSize: '20px', textDecoration: 'none' }}>
-          <FontAwesomeIcon icon={faFacebook} style={{color: "rgb(255, 255, 255)"}} />
+        <a
+          href="https://facebook.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Facebook"
+          className="footer-social-link"
+        >
+          <img src="/assets/facebook-brands-solid-full.svg" alt="Facebook" className="footer-social-icon" />
         </a>
       </div>
     </div>

@@ -1,8 +1,18 @@
-function Logo() {
+import { Link } from 'react-router-dom'
+
+function Logo({ onLogoClick }) {
   return (
-    <a href="/" className="logo-link">
-      <img className="logo" src="/assets/Logo.png" alt="Enshrine" loading="eager" />
-    </a>
+    <Link to="/" className="logo-link" onClick={onLogoClick}>
+      <img
+        className="logo"
+        src="/assets/Logo.png"
+        alt="Enshrine"
+        width="80"
+        height="40"
+        loading="eager"
+        decoding="sync"
+      />
+    </Link>
   )
 }
 

@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import emailjs from '@emailjs/browser'
 import Header from './components/Header'
 import UpdatesSection from './components/sections/UpdatesSection'
@@ -10,14 +10,38 @@ import ProductDetailPage from './components/ProductDetailPage'
 import SearchModal from './components/SearchModal'
 import AdminPanel from './components/AdminPanel'
 import About from './components/About'
+import RegisterPage from './components/RegisterPage'
 import NotFound from './components/NotFound'
 import PrivacyPolicy from './components/PrivacyPolicy'
 import Terms from './components/Terms'
-import { DEMO_PRODUCTS, CATS, THEME_DATA, UPDATES } from './data'
+import { DEMO_PRODUCTS, DEFAULT_REVIEW_GALLERY, CATS, THEME_DATA, UPDATES } from './data'
+import {
+  getCurrentCustomer,
+  registerCustomer,
+  loginCustomer,
+  logoutCustomer,
+} from './utils/authStorage'
+import {
+  loadReviewGallery,
+  saveReviewGallery,
+  resetReviewGallery,
+  revokeGalleryUrls,
+} from './utils/reviewGalleryStorage'
+import {
+  loadProducts,
+  saveProductsToDb,
+  resetProductsToDemo,
+  revokeProductUrls,
+  parsePriceNumber,
+} from './utils/productStorage'
 
 function App() {
   const location = useLocation()
+  const navigate = useNavigate()
   const [products, setProducts] = useState(DEMO_PRODUCTS)
+  const productsRef = useRef(DEMO_PRODUCTS)
+  const [reviewGallery, setReviewGallery] = useState(DEFAULT_REVIEW_GALLERY)
+  const galleryItemsRef = useRef(DEFAULT_REVIEW_GALLERY)
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [currentTheme, setCurrentTheme] = useState('female')
   const [showCustomModal, setShowCustomModal] = useState(false)
@@ -29,12 +53,10 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [toast, setToast] = useState('')
   const [isAdmin, setIsAdmin] = useState(false)
+  const [currentCustomer, setCurrentCustomer] = useState(() => getCurrentCustomer())
+  const [pendingOrder, setPendingOrder] = useState(null)
 
   useEffect(() => {
-    const savedProducts = localStorage.getItem('fizzProducts')
-    if (savedProducts) {
-      setProducts(JSON.parse(savedProducts))
-    }
     const adminSession = sessionStorage.getItem('fizzAdmin')
     if (adminSession === '1') {
       setIsAdmin(true)
@@ -42,12 +64,38 @@ function App() {
 
     // Initialize EmailJS
     emailjs.init("YOUR_EMAILJS_PUBLIC_KEY")
+
+    let active = true
+    loadProducts().then((loadedProducts) => {
+      if (!active) {
+        revokeProductUrls(loadedProducts)
+        return
+      }
+      productsRef.current = loadedProducts
+      setProducts(loadedProducts)
+    })
+
+    loadReviewGallery().then((items) => {
+      if (!active) {
+        revokeGalleryUrls(items)
+        return
+      }
+      galleryItemsRef.current = items
+      setReviewGallery(items)
+    })
+
+    return () => {
+      active = false
+      revokeProductUrls(productsRef.current)
+      revokeGalleryUrls(galleryItemsRef.current)
+    }
   }, [])
 
   useEffect(() => {
     const pageTitles = {
       '/': 'The Enshrine Store - Aesthetic Gifts & Custom Decor',
       '/about': 'About Enshrine - Our Story & Mission',
+      '/register': 'Create Account - The Enshrine Store',
       '/privacy': 'Privacy Policy - Enshrine',
       '/terms': 'Terms & Conditions - Enshrine'
     }
@@ -55,6 +103,7 @@ function App() {
     const pageDescriptions = {
       '/': 'Discover personalized lamps, OLED displays, and custom gifts designed to brighten your space. Shop unique aesthetic decor for your home and workspace.',
       '/about': 'Learn about Enshrine\'s mission to create personalized aesthetic pieces that transform ordinary spaces into extraordinary experiences.',
+      '/register': 'Register or sign in to place personalised lamp, OLED, and custom gift orders at The Enshrine Store.',
       '/privacy': 'Enshrine Privacy Policy - Learn how we collect, use, and protect your personal information.',
       '/terms': 'Enshrine Terms & Conditions - Read our terms of service and conditions for using our website.'
     }
@@ -67,16 +116,107 @@ function App() {
     }
   }, [location.pathname])
 
-  const saveProducts = (newProducts) => {
-    setProducts(newProducts)
-    localStorage.setItem('fizzProducts', JSON.stringify(newProducts))
+  useEffect(() => {
+    if (location.pathname === '/' && location.hash) {
+      const targetId = location.hash.slice(1)
+      const scrollToTarget = () => {
+        const element = document.getElementById(targetId)
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' })
+        }
+      }
+      requestAnimationFrame(scrollToTarget)
+    } else if (!location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }
+  }, [location.pathname, location.hash, showAdmin])
+
+  const saveProducts = async (newProducts, toastMessage = 'Products saved') => {
+    try {
+      const saved = await saveProductsToDb(newProducts)
+      const previous = productsRef.current
+      productsRef.current = saved
+      setProducts(saved)
+      revokeProductUrls(previous)
+      showToast(toastMessage, 'success')
+    } catch (error) {
+      console.error('Failed to save products:', error)
+      showToast('Failed to save products. Try smaller photo sizes.', 'error')
+    }
+  }
+
+  const handleResetProducts = async () => {
+    try {
+      const restored = await resetProductsToDemo()
+      const previous = productsRef.current
+      productsRef.current = restored
+      setProducts(restored)
+      revokeProductUrls(previous)
+      showToast('Demo catalog restored', 'success')
+    } catch (error) {
+      console.error('Failed to reset products:', error)
+      showToast('Failed to reset demo catalog.', 'error')
+    }
+  }
+
+  const handleSaveReviewGallery = async (newItems, toastMessage = 'Review gallery updated') => {
+    try {
+      const saved = await saveReviewGallery(newItems)
+      const previous = galleryItemsRef.current
+      galleryItemsRef.current = saved
+      setReviewGallery(saved)
+      revokeGalleryUrls(previous)
+      showToast(toastMessage, 'success')
+    } catch (error) {
+      console.error('Review gallery save failed:', error)
+      showToast('Failed to save media. Try a smaller file or free up browser storage.', 'error')
+    }
+  }
+
+  const handleResetReviewGallery = async () => {
+    try {
+      const restored = await resetReviewGallery()
+      const previous = galleryItemsRef.current
+      galleryItemsRef.current = restored
+      setReviewGallery(restored)
+      revokeGalleryUrls(previous)
+      showToast('Demo review gallery restored', 'success')
+    } catch (error) {
+      console.error('Review gallery reset failed:', error)
+      showToast('Failed to reset review gallery.', 'error')
+    }
   }
 
   const toggleTheme = () => {
     setCurrentTheme(prev => prev === 'female' ? 'male' : 'female')
   }
 
+  const requireCustomerForOrder = (orderAction) => {
+    if (currentCustomer) return true
+    setPendingOrder(orderAction)
+    setShowSearchModal(false)
+    if (showProductDetail) {
+      closeProductDetail()
+    }
+    showToast('Please register or sign in to place your order', 'info')
+    navigate('/register')
+    return false
+  }
+
+  const executeBuyNow = (product, quantity, color = 'White', customer = currentCustomer) => {
+    const unitPrice = parsePriceNumber(product.price)
+    const totalPrice = unitPrice ? `₹${(unitPrice * quantity).toLocaleString('en-IN')}` : product.price
+    const customerLines = customer
+      ? `%0A%0ACustomer: ${encodeURIComponent(customer.name)}%0APhone: ${encodeURIComponent(customer.phone)}${customer.address ? `%0AAddress: ${encodeURIComponent(customer.address)}` : ''}`
+      : ''
+    const msg = `Hello Enshrine!%0A%0AI want to order: ${encodeURIComponent(product.name)}%0AColor: ${encodeURIComponent(color)}%0AQuantity: ${quantity}%0APrice: ${encodeURIComponent(product.price)}%0ATotal: ${encodeURIComponent(totalPrice)}${customerLines}%0A%0APlease confirm availability and payment details.`
+    window.open(`https://wa.me/919021282176?text=${msg}`, '_blank')
+    showToast('Opening WhatsApp to place your order…', 'success')
+    closeProductDetail()
+  }
+
   const openCustom = (title) => {
+    if (!requireCustomerForOrder({ type: 'custom', title })) return
     setCustomTitle(title === 'General Customisation' ? 'Make it yours' : title)
     setShowCustomModal(true)
   }
@@ -97,14 +237,57 @@ function App() {
   }
 
   const addToCart = (product, quantity, color = 'White') => {
+    if (!requireCustomerForOrder({ type: 'addToCart', product, quantity, color })) return
     showToast(`${quantity}x ${product.name} (${color}) added to cart`, 'success')
   }
 
   const buyNow = (product, quantity, color = 'White') => {
-    const msg = `Hello Enshrine!%0A%0AI want to order: ${encodeURIComponent(product.name)}%0AColor: ${encodeURIComponent(color)}%0AQuantity: ${quantity}%0APrice: ${encodeURIComponent(product.price)}%0ATotal: ${encodeURIComponent(product.price.replace('₹', '') * quantity)}%0A%0APlease confirm availability and payment details.`
-    window.open(`https://wa.me/919021282176?text=${msg}`, '_blank')
-    showToast('Opening WhatsApp to place your order…', 'success')
-    closeProductDetail()
+    if (!requireCustomerForOrder({ type: 'buyNow', product, quantity, color })) return
+    executeBuyNow(product, quantity, color, currentCustomer)
+  }
+
+  const completePendingOrder = (customer, order) => {
+    if (!order) {
+      navigate('/')
+      return
+    }
+    setPendingOrder(null)
+    setShowAdmin(false)
+    navigate('/')
+
+    if (order.type === 'custom') {
+      const title = order.title === 'General Customisation' ? 'Make it yours' : order.title
+      setCustomTitle(title)
+      setShowCustomModal(true)
+    } else if (order.type === 'buyNow' && order.product) {
+      executeBuyNow(order.product, order.quantity || 1, order.color || 'White', customer)
+    } else if (order.type === 'addToCart' && order.product) {
+      showToast(`${order.quantity || 1}x ${order.product.name} (${order.color || 'White'}) added to cart`, 'success')
+      setSelectedProduct(order.product)
+      setShowProductDetail(true)
+      document.body.style.overflow = 'hidden'
+    }
+  }
+
+  const handleCustomerRegister = async (formValues) => {
+    const customer = await registerCustomer(formValues)
+    setCurrentCustomer(customer)
+    showToast(`Account created! Welcome, ${customer.name}`, 'success')
+    completePendingOrder(customer, pendingOrder)
+  }
+
+  const handleCustomerLogin = async (credentials) => {
+    const customer = await loginCustomer(credentials)
+    setCurrentCustomer(customer)
+    showToast(`Welcome back, ${customer.name}`, 'success')
+    completePendingOrder(customer, pendingOrder)
+  }
+
+  const handleCustomerLogout = () => {
+    logoutCustomer()
+    setCurrentCustomer(null)
+    setPendingOrder(null)
+    showToast('Signed out successfully', 'success')
   }
 
   const openProductInNewWindow = (id) => {
@@ -146,15 +329,21 @@ function App() {
 
   return (
     <>
-      {location.pathname !== '/about' && (
-        <Header
-          themeData={themeData}
-          currentTheme={currentTheme}
-          toggleTheme={toggleTheme}
-          onSearchClick={() => setShowSearchModal(true)}
-          onAdminClick={() => setShowAdmin(true)}
-        />
-      )}
+      <Header
+        themeData={themeData}
+        currentTheme={currentTheme}
+        toggleTheme={toggleTheme}
+        currentCustomer={currentCustomer}
+        onCustomerLogout={handleCustomerLogout}
+        onSearchClick={() => setShowSearchModal(true)}
+        onAdminClick={() => {
+          setShowAdmin(true)
+          if (location.pathname !== '/') {
+            navigate('/')
+          }
+        }}
+        onNavigateHome={() => setShowAdmin(false)}
+      />
 
       <Routes>
         <Route path="/" element={
@@ -164,6 +353,7 @@ function App() {
                 <UpdatesSection updates={UPDATES} onShopClick={handleShopClick} onViewClick={handleViewClick} />
                 <Shop
                   products={products}
+                  reviewGallery={reviewGallery}
                   categories={CATS}
                   selectedCategory={selectedCategory}
                   onCategoryChange={setSelectedCategory}
@@ -175,15 +365,15 @@ function App() {
             ) : (
               <AdminPanel
                 products={products}
+                reviewGallery={reviewGallery}
                 isAdmin={isAdmin}
                 onLogin={handleLogin}
                 onLogout={handleLogout}
                 onBack={() => setShowAdmin(false)}
                 onSaveProducts={saveProducts}
-                onResetProducts={() => {
-                  saveProducts(DEMO_PRODUCTS)
-                  showToast('Demo catalog restored', 'success')
-                }}
+                onResetProducts={handleResetProducts}
+                onSaveReviewGallery={handleSaveReviewGallery}
+                onResetReviewGallery={handleResetReviewGallery}
                 onProductClick={openProductInNewWindow}
                 onViewProduct={viewProduct}
               />
@@ -193,6 +383,19 @@ function App() {
           </>
         } />
         <Route path="/about" element={<About />} />
+        <Route
+          path="/register"
+          element={
+            <RegisterPage
+              currentCustomer={currentCustomer}
+              pendingOrder={pendingOrder}
+              onRegister={handleCustomerRegister}
+              onLogin={handleCustomerLogin}
+              onLogout={handleCustomerLogout}
+              onBackToStore={() => navigate('/')}
+            />
+          }
+        />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="*" element={<NotFound />} />
@@ -210,6 +413,7 @@ function App() {
       {showCustomModal && (
         <CustomModal
           title={customTitle}
+          customer={currentCustomer}
           onClose={() => setShowCustomModal(false)}
           onSubmit={async (data) => {
             try {

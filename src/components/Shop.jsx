@@ -3,7 +3,7 @@ import CustomBanner from './sections/CustomBanner'
 import ProductSection from './sections/ProductSection'
 import AboutSection from './sections/AboutSection'
 
-function Shop({ products, categories, selectedCategory, onCategoryChange, onCustomClick, onProductClick, onViewProduct }) {
+function Shop({ products, reviewGallery, categories, selectedCategory, onCategoryChange, onCustomClick, onProductClick, onViewProduct }) {
   const cats = selectedCategory === 'all' ? categories : [selectedCategory]
 
   return (
@@ -32,7 +32,7 @@ function Shop({ products, categories, selectedCategory, onCategoryChange, onCust
           />
         ))}
       </div>
-      <AboutSection />
+      <AboutSection reviewGallery={reviewGallery} />
     </section>
   )
 }

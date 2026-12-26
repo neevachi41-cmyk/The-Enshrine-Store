@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 function PrivacyPolicy() {
   return (
     <div style={{
-      minHeight: '100vh',
+      minHeight: 'calc(100vh - 64px)',
       background: 'var(--white)',
-      padding: '100px 24px 60px',
+      padding: '56px 24px 60px',
       width: '100%',
       maxWidth: '100%',
       boxSizing: 'border-box'

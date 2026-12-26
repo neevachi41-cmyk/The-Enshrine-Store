@@ -331,4 +331,43 @@ export const UPDATES = [
   }
 ];
 
+export const DEFAULT_REVIEW_GALLERY = [
+  {
+    id: "rev-1",
+    mediaType: "image",
+    src: "/assets/Engraved Couple Moon Lamp.png",
+    customerName: "Aarav & Meera",
+    productName: "Engraved Couple Moon Lamp",
+    rating: 5,
+    description: "Ordered this for our anniversary — the warm glow and photo engraving look magical on our bedside table."
+  },
+  {
+    id: "rev-2",
+    mediaType: "image",
+    src: "/assets/Warm Botanical Cube Lamps.png",
+    customerName: "Riya S.",
+    productName: "Warm Botanical Cube Lamps",
+    rating: 5,
+    description: "Super cozy desk aesthetic. The botanical details light up the whole corner at night."
+  },
+  {
+    id: "rev-3",
+    mediaType: "image",
+    src: "/assets/Cozy Glow Figure Lamp.png",
+    customerName: "Kunal P.",
+    productName: "Cozy Glow Figure Lamp",
+    rating: 5,
+    description: "Cute gift for my sister — soft warm light and sturdy build quality right out of the box."
+  },
+  {
+    id: "rev-4",
+    mediaType: "image",
+    src: "/assets/Dreamy Lavender Pearl Lamp Still Life.png",
+    customerName: "Neha K.",
+    productName: "Dreamy Lavender Pearl Lamp",
+    rating: 5,
+    description: "Matches my lavender room setup perfectly. Love how calming it feels in the evening."
+  }
+];
+
 export const REVIEWS = [];

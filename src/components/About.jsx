@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 function About() {
   return (
     <div className="about-page">
@@ -53,9 +55,9 @@ function About() {
           <div className="about-cta">
             <h2>Ready to Create Something Special?</h2>
             <p>Let's work together to bring your vision to life.</p>
-            <a href="/#custom" className="btn primary" style={{ display: 'inline-block', textDecoration: 'none' }}>
+            <Link to="/#custom" className="btn primary" style={{ display: 'inline-block', textDecoration: 'none' }}>
               Start Customizing
-            </a>
+            </Link>
           </div>
         </div>
       </div>

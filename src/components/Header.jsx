@@ -2,17 +2,28 @@ import { useState } from 'react'
 import Logo from './sections/Logo'
 import NavLinks from './sections/NavLinks'
 
-function Header({ currentTheme, toggleTheme, onSearchClick, onAdminClick }) {
+function Header({ onSearchClick, onAdminClick, onNavigateHome, currentCustomer, onCustomerLogout }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
     <header>
       <nav className="nav">
-        <Logo />
-        <NavLinks mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
+        <Logo onLogoClick={() => {
+          setMobileMenuOpen(false)
+          if (onNavigateHome) onNavigateHome()
+        }} />
+        <NavLinks
+          mobileMenuOpen={mobileMenuOpen}
+          setMobileMenuOpen={setMobileMenuOpen}
+          onNavigateHome={onNavigateHome}
+          currentCustomer={currentCustomer}
+          onCustomerLogout={onCustomerLogout}
+        />
         <div className="nav-actions">
           <button className="iconbtn" onClick={onSearchClick} aria-label="Search">⌕</button>
-          <button className="iconbtn" onClick={onAdminClick} aria-label="Admin">♙</button>
+          <button className="iconbtn" onClick={onAdminClick} aria-label="Admin">
+            <img src="/assets/user-solid-full.svg" alt="" className="nav-icon" />
+          </button>
           <button
             className="iconbtn mobile-menu-btn"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

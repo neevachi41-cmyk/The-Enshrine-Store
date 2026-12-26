@@ -1,60 +1,39 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { getProductColors, getProductImages, getColorImages, parsePriceNumber } from '../utils/productStorage'
 
 function ProductDetailPage({ product, onClose, onAddToCart, onBuyNow }) {
+  const colorOptions = getProductColors(product)
+  const productImages = getProductImages(product)
+
   const [quantity, setQuantity] = useState(1)
   const [selectedImage, setSelectedImage] = useState(0)
-  const [selectedColor, setSelectedColor] = useState('White')
+  const [selectedColor, setSelectedColor] = useState(colorOptions[0]?.name || 'Standard')
 
-  const colorOptions = [
-    { name: 'White', value: '#FFFFFF' },
-    { name: 'Red', value: '#FF0000' },
-    { name: 'Blue', value: '#0000FF' },
-    { name: 'Green', value: '#008000' },
-    { name: 'Yellow', value: '#FFFF00' },
-    { name: 'Orange', value: '#FFA500' },
-    { name: 'Purple', value: '#800080' },
-    { name: 'Gray', value: '#808080' },
-    { name: 'Silver', value: '#C0C0C0' }
-  ]
-
-  const getColorFilter = (colorName) => {
-    const color = colorOptions.find(c => c.name === colorName)
-    if (!color) return 'none'
-    
-    switch(colorName) {
-      case 'White':
-        return 'none'
-      case 'Red':
-        return 'sepia(1) saturate(10) hue-rotate(-50deg)'
-      case 'Blue':
-        return 'sepia(1) saturate(10) hue-rotate(180deg)'
-      case 'Green':
-        return 'sepia(1) saturate(10) hue-rotate(90deg)'
-      case 'Yellow':
-        return 'sepia(1) saturate(10) hue-rotate(10deg)'
-      case 'Orange':
-        return 'sepia(1) saturate(10) hue-rotate(-20deg)'
-      case 'Purple':
-        return 'sepia(1) saturate(10) hue-rotate(240deg)'
-      case 'Gray':
-        return 'grayscale(1) brightness(0.8)'
-      case 'Silver':
-        return 'grayscale(0.3) brightness(1.2)'
-      default:
-        return 'none'
-    }
-  }
+  useEffect(() => {
+    const nextColors = getProductColors(product)
+    setQuantity(1)
+    setSelectedImage(0)
+    setSelectedColor(nextColors[0]?.name || 'Standard')
+  }, [product?.id])
 
   if (!product) return null
 
-  const images = [product.img] // Add more images if available
+  const activeColorOption = colorOptions.find((c) => c.name === selectedColor)
+  const displayedImages = getColorImages(activeColorOption, productImages)
+  const activeImageSrc = displayedImages[selectedImage] || displayedImages[0] || product.img
 
-  const increaseQuantity = () => setQuantity(prev => prev + 1)
-  const decreaseQuantity = () => setQuantity(prev => Math.max(1, prev - 1))
+  const handleSelectColor = (colorName) => {
+    setSelectedColor(colorName)
+    setSelectedImage(0)
+  }
 
-  const savings = product.originalPrice
-    ? parseInt(product.originalPrice.replace('₹', '')) - parseInt(product.price.replace('₹', ''))
-    : 0
+  const increaseQuantity = () => setQuantity((prev) => prev + 1)
+  const decreaseQuantity = () => setQuantity((prev) => Math.max(1, prev - 1))
+
+  const origNum = parsePriceNumber(product.originalPrice)
+  const currNum = parsePriceNumber(product.price)
+  const savings = origNum > currNum && currNum > 0 ? origNum - currNum : 0
+  const stockText = product.stock || 'In Stock - Ready to Ship'
 
   return (
     <div className="product-detail-page">
@@ -70,21 +49,18 @@ function ProductDetailPage({ product, onClose, onAddToCart, onBuyNow }) {
               <div className="discount-badge">-{product.discount} OFF</div>
             )}
             <img
-              src={images[selectedImage]}
-              alt={product.name}
+              src={activeImageSrc}
+              alt={`${product.name}${selectedColor && colorOptions.length > 0 ? ` (${selectedColor})` : ''}`}
               className="main-image"
               loading="eager"
-              style={{
-                filter: getColorFilter(selectedColor)
-              }}
             />
           </div>
 
-          {images.length > 1 && (
+          {displayedImages.length > 1 && (
             <div className="thumbnail-gallery">
-              {images.map((img, index) => (
+              {displayedImages.map((img, index) => (
                 <img
-                  key={index}
+                  key={`${selectedColor}-${index}`}
                   src={img}
                   alt={`${product.name} ${index + 1}`}
                   className={`thumbnail ${selectedImage === index ? 'active' : ''}`}
@@ -97,7 +73,7 @@ function ProductDetailPage({ product, onClose, onAddToCart, onBuyNow }) {
 
         {/* Right Side - Product Info */}
         <div className="product-info">
-          <div className="product-category">{product.cat} & {product.sub}</div>
+          <div className="product-category">{product.cat} &amp; {product.sub}</div>
           <h1 className="product-title">{product.name}</h1>
 
           <div className="price-section">
@@ -105,16 +81,18 @@ function ProductDetailPage({ product, onClose, onAddToCart, onBuyNow }) {
             {product.originalPrice && (
               <>
                 <span className="original-price">{product.originalPrice}</span>
-                <span className="savings">Save ₹{savings}</span>
+                {savings > 0 && (
+                  <span className="savings">Save ₹{savings.toLocaleString('en-IN')}</span>
+                )}
               </>
             )}
           </div>
 
           <p className="product-description">{product.desc}</p>
 
-          {product.features && (
+          {product.features && product.features.length > 0 && (
             <div className="features-section">
-              <h3>Why You'll Love It</h3>
+              <h3>Why You&apos;ll Love It</h3>
               <ul className="features-list">
                 {product.features.map((feature, index) => (
                   <li key={index}>{feature}</li>
@@ -123,22 +101,24 @@ function ProductDetailPage({ product, onClose, onAddToCart, onBuyNow }) {
             </div>
           )}
 
-          <div className="color-section">
-            <label>Color</label>
-            <div className="color-selector">
-              {colorOptions.map((color) => (
-                <button
-                  key={color.name}
-                  className={`color-option ${selectedColor === color.name ? 'selected' : ''}`}
-                  onClick={() => setSelectedColor(color.name)}
-                  title={color.name}
-                >
-                  <span className="color-swatch" style={{ backgroundColor: color.value }}></span>
-                  <span className="color-name">{color.name}</span>
-                </button>
-              ))}
+          {colorOptions.length > 0 && (
+            <div className="color-section">
+              <label>Color: <span style={{ color: 'var(--p)', fontWeight: 700 }}>{selectedColor}</span></label>
+              <div className="color-selector">
+                {colorOptions.map((color) => (
+                  <button
+                    key={color.name}
+                    className={`color-option ${selectedColor === color.name ? 'selected' : ''}`}
+                    onClick={() => handleSelectColor(color.name)}
+                    title={color.name}
+                  >
+                    <span className="color-swatch" style={{ backgroundColor: color.value }}></span>
+                    <span className="color-name">{color.name}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="quantity-section">
             <label>Quantity</label>
@@ -147,15 +127,15 @@ function ProductDetailPage({ product, onClose, onAddToCart, onBuyNow }) {
               <input
                 type="number"
                 value={quantity}
-                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
                 className="quantity-input"
               />
               <button onClick={increaseQuantity} className="quantity-btn">+</button>
             </div>
           </div>
 
-          <div className={`stock-status ${product.stock.includes('Ready') ? 'in-stock' : 'made-to-order'}`}>
-            {product.stock}
+          <div className={`stock-status ${stockText.includes('Ready') ? 'in-stock' : 'made-to-order'}`}>
+            {stockText}
           </div>
 
           <div className="action-buttons">
@@ -169,6 +149,7 @@ function ProductDetailPage({ product, onClose, onAddToCart, onBuyNow }) {
               className="btn buy-now"
               onClick={() => onBuyNow(product, quantity, selectedColor)}
             >
+              <img src="/assets/whatsapp-brands-solid-full.svg" alt="" className="btn-whatsapp-icon" />
               Buy Now
             </button>
           </div>

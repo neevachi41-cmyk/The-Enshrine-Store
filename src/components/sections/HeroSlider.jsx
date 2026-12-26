@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useRef } from 'react'
 
-function HeroSlider({ updates, onShopClick, onViewClick }) {
+function HeroSlider({ updates }) {
   const [currentIndex, setCurrentIndex] = useState(0)
+  const touchStartRef = useRef(null)
 
   const nextSlide = () => {
     setCurrentIndex((prev) => (prev + 1) % updates.length)
@@ -11,16 +12,32 @@ function HeroSlider({ updates, onShopClick, onViewClick }) {
     setCurrentIndex((prev) => (prev - 1 + updates.length) % updates.length)
   }
 
-  const goToSlide = (index) => {
-    setCurrentIndex(index)
+  const handleTouchStart = (e) => {
+    const touch = e.touches[0]
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY }
+  }
+
+  const handleTouchEnd = (e) => {
+    if (!touchStartRef.current) return
+    const touch = e.changedTouches[0]
+    const dx = touch.clientX - touchStartRef.current.x
+    const dy = touch.clientY - touchStartRef.current.y
+    touchStartRef.current = null
+
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) nextSlide()
+      else prevSlide()
+    }
   }
 
   if (!updates || updates.length === 0) return null
 
-  const currentUpdate = updates[currentIndex]
-
   return (
-    <div className="hero-slider">
+    <div
+      className="hero-slider"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       <div className="slider-container">
         {updates.map((update, index) => (
           <div

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import CustomForm from './modals/CustomForm'
 import ModalHeader from './modals/ModalHeader'
 
-function CustomModal({ title, onClose, onSubmit }) {
+function CustomModal({ title, customer, onClose, onSubmit }) {
   const formRef = useRef(null)
   const initialProduct = title === 'Make it yours' ? '' : title
 
@@ -20,8 +20,18 @@ function CustomModal({ title, onClose, onSubmit }) {
     <div className="modal show">
       <div className="modal-box">
         <ModalHeader title={title} onClose={onClose} />
-        <p style={{ color: 'var(--muted)', fontSize: '13px' }}>Share the idea. You don't need to create an account.</p>
-        <CustomForm ref={formRef} initialProduct={initialProduct} onSubmit={handleSubmit} />
+        <p style={{ color: 'var(--muted)', fontSize: '13px' }}>
+          {customer
+            ? `Ordering as ${customer.name} (${customer.phone}). Share your customisation details below.`
+            : 'Share the idea and your contact details.'}
+        </p>
+        <CustomForm
+          ref={formRef}
+          initialProduct={initialProduct}
+          initialName={customer?.name || ''}
+          initialPhone={customer?.phone || ''}
+          onSubmit={handleSubmit}
+        />
         <button
           className="btn primary"
           style={{ width: '100%', marginTop: '16px' }}
